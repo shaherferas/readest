@@ -47,6 +47,14 @@ jobs:
         working-directory: apps/readest-app
         run: |
           export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          # Upstream tracks Android customizations, not the Gradle wrapper or
+          # root project. Regenerate first, then restore our tracked overrides.
+          rm -rf src-tauri/gen/android
+          pnpm tauri android init
+          pnpm tauri icon ../../data/icons/readest-book.png
+          git restore --source=HEAD --worktree -- src-tauri/gen/android
+          test -f src-tauri/gen/android/settings.gradle.kts || test -f src-tauri/gen/android/settings.gradle
+          test -f src-tauri/gen/android/app/src/main/java/com/bilingify/readest/ReaderVaultActivity.kt
           pnpm tauri android build --debug -t aarch64
           APK="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
           test -n "$APK"
