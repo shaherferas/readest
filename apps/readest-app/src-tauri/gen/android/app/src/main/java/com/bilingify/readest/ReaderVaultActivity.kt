@@ -27,6 +27,10 @@ class ReaderVaultActivity: Activity() {
         button("Choose Obsidian vault"){startActivityForResult(vault.picker(),9302)}
         button("Sync reading progress now"){sync()}
         button("Open ReaderHub"){startActivity(Intent(this,MainActivity::class.java))}
+        button("Open LifeHub learning & projects"){
+            runCatching{startActivity(Intent().setClassName("com.shaherferas.lifehub","com.shaherferas.lifehub.MainActivity").putExtra("lifehub_learning_open",true))}
+                .onFailure{status.text="Install LifeHub first"}
+        }
         button("Disconnect vault"){vault.disconnect();status.text=vault.status()}
         layout.addView(label("Only book titles, authors, formats and progress are exported. No book contents, files or account credentials are copied.",14))
         setContentView(ScrollView(this).apply{addView(layout)})
@@ -36,7 +40,7 @@ class ReaderVaultActivity: Activity() {
     @Deprecated("Android activity result")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
         super.onActivityResult(requestCode,resultCode,data)
-        if(requestCode==9302&&resultCode==RESULT_OK&&data!=null){runCatching{vault.connect(data)}.onFailure{status.text="Unable to grant vault access"};sync()}
+        if(requestCode==9302&&resultCode==RESULT_OK&&data!=null){runCatching{vault.connect(data)}.onSuccess{sync()}.onFailure{status.text="Unable to grant vault access"}}
     }
 }
 internal object ReaderLearningSync{
@@ -48,20 +52,20 @@ internal object ReaderLearningSync{
             val vault=LearningVault(c,"readerhub","ReaderHub")
             if(vault.uri()==null){callback?.invoke(vault.status());return@execute}
             try{
-                val file=File(c.filesDir,"readerhub-learning.json")
-                require(file.isFile) {"Open the ReaderHub library first, then return to sync."}
-                require(file.length()<=1_048_576){"Reading summary is too large"}
+                val file=listOf(File(c.cacheDir,"readerhub-learning.json"),File(c.filesDir,"readerhub-learning.json"),File(c.filesDir,"Readest/readerhub-learning.json")).filter{it.isFile}.maxByOrNull{it.lastModified()}
+                    ?: error("No reading checkpoint yet. Open the ReaderHub library, then return to sync.")
+                require(file.length()<=8_388_608){"Reading summary is too large"}
                 val json=JSONObject(file.readText())
                 require(json.optInt("version")==1)
                 val records=json.getJSONArray("records")
-                require(records.length()<=250)
-                val signature=LearningVault.digest(records.toString()+"|"+json.optInt("total")+"|"+vault.uri())
+                require(records.length()<=2000)
+                val signature=LearningVault.digest(records.toString()+"|"+json.optInt("total")+"|"+vault.uri()+"|"+vault.projectSignature())
                 if(signature!=lastSignature||callback!=null){
                     vault.publish(records,json.optInt("total",records.length()))
                     lastSignature=signature
                 }
                 callback?.invoke(vault.status())
-            }catch(e:Exception){callback?.invoke("Sync unavailable: ${e.message?.take(160) ?: "check vault access"}")}
+            }catch(e:Exception){val message="Sync unavailable: ${e.message?.take(160) ?: "check vault access"}";vault.setStatus(message);callback?.invoke(message)}
         }
     }
 }

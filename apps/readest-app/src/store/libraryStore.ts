@@ -5,6 +5,7 @@ import { BOOK_UNGROUPED_NAME } from '@/services/constants';
 import { getCoverThumbnailHash } from '@/services/coverThumbnailService';
 import { md5Fingerprint } from '@/utils/md5';
 import { isMainAppWindow } from '@/utils/window';
+import { checkpointLearningLibrary } from '@/services/learningSnapshot';
 
 interface LibraryState {
   library: Book[]; // might contain deleted books
@@ -129,6 +130,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       visibleLibrary,
       coverThumbnails,
     });
+    checkpointLearningLibrary(books);
     get().refreshGroups();
   },
 
@@ -168,6 +170,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       library: newLibrary,
       visibleLibrary: newLibrary.filter((b) => !b.deletedAt),
     });
+    checkpointLearningLibrary(newLibrary);
   },
 
   rebuildHashIndex: () => {
