@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Keep Hub-only activities in a build-type overlay. Tauri updates the
+             main manifest's generated deep-link and file-association filters. -->
+        <activity
+            android:name="com.bilingify.readest.ReaderVaultActivity"
+            android:label="ReaderHub Sync"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
