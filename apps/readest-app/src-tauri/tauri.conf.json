@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Readest",
+  "productName": "ReaderHub",
   "mainBinaryName": "readest",
   "identifier": "com.bilingify.readest",
   "version": "../package.json",
@@ -8,7 +8,7 @@
     "frontendDist": "../out",
     "devUrl": "http://localhost:3000",
     "beforeDevCommand": "pnpm dev",
-    "beforeBuildCommand": "pnpm build && pnpm upload-sourcemaps"
+    "beforeBuildCommand": "pnpm build"
   },
   "app": {
     "windows": [],
@@ -192,7 +192,7 @@
         "rank": "Owner"
       }
     ],
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": false
   },
   "plugins": {
     "fs": {

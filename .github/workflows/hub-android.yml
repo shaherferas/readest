@@ -1,0 +1,58 @@
+name: ReaderHub Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: readerhub-android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      NEXT_PUBLIC_APP_PLATFORM: tauri
+      SENTRY_AUTH_TOKEN: ''
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: Install Android SDK and NDK
+        run: sdkmanager "platforms;android-36" "ndk;28.2.13676358"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: readerhub-arm64
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline
+          pnpm --filter @readest/readest-app setup-vendors
+      - name: Build signed debug ARM64 APK
+        working-directory: apps/readest-app
+        run: |
+          export NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          pnpm tauri android build --debug -t aarch64
+          APK="$(find src-tauri/gen/android/app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          cp "$APK" ../../ReaderHub-arm64-preview.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReaderHub-Android-arm64
+          path: ReaderHub-arm64-preview.apk
+          if-no-files-found: error

@@ -2,6 +2,7 @@ import { FileSystem, SaveLibraryBooksOptions } from '@/types/system';
 import { Book } from '@/types/book';
 import { getLibraryFilename } from '@/utils/book';
 import { safeLoadJSON, safeSaveJSON } from './persistence';
+import { checkpointLearningLibrary } from './learningSnapshot';
 
 export async function loadLibraryBooks(
   fs: FileSystem,
@@ -20,6 +21,7 @@ export async function loadLibraryBooks(
     book.updatedAt ??= book.lastUpdated || Date.now();
   }
 
+  checkpointLearningLibrary(books);
   return books;
 }
 
@@ -33,6 +35,7 @@ export async function saveLibraryBooks(
 
   if (options?.replace) {
     await safeSaveJSON(fs, getLibraryFilename(), 'Books', incoming);
+    checkpointLearningLibrary(incoming);
     return;
   }
 
@@ -61,5 +64,7 @@ export async function saveLibraryBooks(
     }
     merged.set(book.hash, book); // incoming wins per hash
   }
-  await safeSaveJSON(fs, getLibraryFilename(), 'Books', Array.from(merged.values()));
+  const saved = Array.from(merged.values());
+  await safeSaveJSON(fs, getLibraryFilename(), 'Books', saved);
+  checkpointLearningLibrary(saved);
 }

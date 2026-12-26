@@ -63,6 +63,8 @@ internal class ConsumedKeyTracker {
 
 class MainActivity : TauriActivity(), KeyDownInterceptor {
     private var wv: WebView? = null
+    private val learningHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val learningTick = object : Runnable { override fun run() { ReaderLearningSync.publish(applicationContext); learningHandler.postDelayed(this,30000) } }
     private val consumedVolumeKeys = ConsumedKeyTracker()
     private val barrelEraser = StylusBarrelEraser()
     private val pinchRestart by lazy {
@@ -407,11 +409,15 @@ class MainActivity : TauriActivity(), KeyDownInterceptor {
     // system, so hold the registration only while Readest is in front.
     override fun onResume() {
         super.onResume()
+        learningHandler.removeCallbacks(learningTick)
+        learningHandler.post(learningTick)
         penEngines.forEach { it.register() }
     }
 
     override fun onPause() {
         penEngines.forEach { it.unregister() }
+        learningHandler.removeCallbacks(learningTick)
+        ReaderLearningSync.publish(applicationContext)
         super.onPause()
     }
 
