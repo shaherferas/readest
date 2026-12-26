@@ -157,7 +157,7 @@ internal class LearningVault(context: Context, private val source: String, priva
             for(key in prefs.all.keys.filter{it.startsWith("hash:$tree:$folder:")})edit.remove(key)
             edit.apply()
             val limit=if(total>normalized.length())" of $total" else ""
-            setStatus("Synced ${normalized.length()}$limit records · ${grouped.size} categories"+if(conflicts>0)" · $conflicts edited files left unchanged"else"")
+            setStatus("Synced ${normalized.length()}$limit records · ${grouped.size} categories" + (if (conflicts > 0) " · $conflicts edited files left unchanged" else ""))
         } catch(e: Exception) {
             setStatus("Sync failed: "+(e.message?.take(160) ?: "check vault permission"))
             throw e
