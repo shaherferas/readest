@@ -19,7 +19,7 @@ class ReaderVaultActivity: Activity() {
         super.onCreate(savedInstanceState)
         val dp={n:Int -> (n*resources.displayMetrics.density).toInt()}
         val layout=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(24),dp(32),dp(24),dp(20));setBackgroundColor(Color.rgb(238,244,246)) }
-        fun label(s:String,size:Int)=TextView(this).apply{text=s;textSize=size;setTextColor(Color.rgb(23,43,59));setPadding(0,dp(8),0,dp(12))}
+        fun label(s:String,size:Int)=TextView(this).apply{text=s;textSize=size.toFloat();setTextColor(Color.rgb(23,43,59));setPadding(0,dp(8),0,dp(12))}
         layout.addView(label("ReaderHub Connect",28))
         layout.addView(label("Connect your reading library to LifeHub and Obsidian. Select the same vault root as the other Hub apps.",16))
         status=label(vault.status(),15);layout.addView(status)
